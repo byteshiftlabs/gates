@@ -19,12 +19,7 @@ cmake --build build --target gates -j"$(nproc)"
 ./build/gates input.c output.vhdl
 ```
 
-`./ci/run_validation.sh` runs the full local proof bar: tests, smoke translation of
-the curated examples, docs build, and `cppcheck`. Run it before treating a change
-as release-ready.
-
-New to the project? Translate an example from `examples/` first, then read
-[ROADMAP.md](ROADMAP.md) so you do not mistake planned work for supported behavior.
+New to the project? Translate an example from `examples/` first, then read [ROADMAP.md](ROADMAP.md) so you do not mistake planned work for supported behavior.
 
 ## Example
 
@@ -99,19 +94,6 @@ Optional: `cppcheck` 2.13+ for static analysis, Sphinx + `sphinx_rtd_theme` for 
 Bit width and parameter limits are configurable:
 `cmake -DGATES_VHDL_BIT_WIDTH=64 -DGATES_MAX_PARAMETERS=256 ...`
 
-## Setup Contract
-
-Two supported paths:
-
-1. **Native Ubuntu 24.04 x86_64** — the fast local iteration path documented above.
-2. **Docker** — the authoritative gate. CI builds the image and runs `./ci/run_validation.sh` inside it.
-
-If the two disagree, Docker decides.
-
-```bash
-docker build -t gates-dev .
-```
-
 ## Current Limitations
 
 ### Unsupported C
@@ -134,15 +116,14 @@ Function calls parse, but no inter-entity wiring is generated. Multi-function
 files emit independent entities, so keep hardware-generating examples
 self-contained.
 
-## Validation Scope
+## Validation
 
-`./ci/run_validation.sh` proves:
+```bash
+./ci/run_validation.sh                # native Ubuntu 24.04 x86_64
+docker build -t gates-dev .           # Docker image used by CI
+```
 
-- unit and integration tests via GoogleTest/CTest
-- structural checks in the test suite (balanced constructs, type wrapping)
-- smoke translation of the curated positive examples in `examples/`
-- Sphinx docs build health
-- `cppcheck` static analysis cleanliness
+The script runs the tests, translates the examples, builds the docs and runs `cppcheck`. CI runs it inside the Docker image; if native and Docker results disagree, Docker decides.
 
 When `ghdl` is installed, as in the Docker image, the VHDL for the examples in `examples/doc/` is also analyzed. This does **not** prove that generated VHDL simulates or synthesizes: no simulation, vendor synthesis, or timing/resource closure runs in CI. Behavioral verification is planned — see [ROADMAP.md](ROADMAP.md) Phase 3.
 
@@ -160,16 +141,9 @@ docs/          — Sphinx documentation
 examples/      — Sample C input files
 ```
 
-## Release Surface
-
-Public releases are source-first: the tagged source tree, the CI-built docs
-artifact, and the Docker validation path. No prebuilt binaries or synthesized
-hardware artifacts are promised.
-
 ## Documentation
 
-`./build_docs.sh` builds the Sphinx HTML. See [docs/](docs/) for architecture and
-internals, and [ROADMAP.md](ROADMAP.md) for planned work.
+`./build_docs.sh` builds the Sphinx HTML. See [docs/](docs/) for architecture and internals, and [ROADMAP.md](ROADMAP.md) for planned work. Releases are source-only; no prebuilt binaries are provided.
 
 ## License
 
