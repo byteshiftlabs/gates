@@ -109,8 +109,7 @@ Two supported paths:
 If the two disagree, Docker decides.
 
 ```bash
-docker build -t gates-dev .                          # interactive image
-docker build --build-arg RUN_VALIDATION=1 -t gates . # validate during build
+docker build -t gates-dev .
 ```
 
 ## Current Limitations
@@ -145,12 +144,7 @@ self-contained.
 - Sphinx docs build health
 - `cppcheck` static analysis cleanliness
 
-It does **not** prove the generated VHDL analyzes, simulates, or synthesizes. No
-simulator, vendor synthesis, or timing/resource closure runs in CI. The structural
-checks are self-contained assertions about the emitted text, which is why past
-codegen defects (see [ROADMAP.md](ROADMAP.md) Phase 0) went uncaught until a
-dedicated audit found them. Behavioral verification is planned — see
-[ROADMAP.md](ROADMAP.md) Phase 3.
+When `ghdl` is installed, as in the Docker image, the VHDL for the examples in `examples/doc/` is also analyzed. This does **not** prove that generated VHDL simulates or synthesizes: no simulation, vendor synthesis, or timing/resource closure runs in CI. Behavioral verification is planned — see [ROADMAP.md](ROADMAP.md) Phase 3.
 
 ## Project Structure
 
